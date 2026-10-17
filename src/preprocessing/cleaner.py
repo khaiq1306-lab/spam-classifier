@@ -1,5 +1,3 @@
-
-"""
 import html
 import re
 import unicodedata
