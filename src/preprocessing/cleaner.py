@@ -1,15 +1,4 @@
-"""
-cleaner.py - Làm sạch văn bản thô trước khi tách từ / trích xuất TF-IDF.
 
-Chỉ dùng thư viện chuẩn của Python (re, html, unicodedata).
-Hỗ trợ cả tiếng Anh lẫn tiếng Việt (giữ nguyên dấu nếu strip_accents=False).
-
-Ví dụ:
-    from src.preprocessing.cleaner import TextCleaner, clean_text
-
-    cleaner = TextCleaner()
-    cleaner.clean("Xem ngay <b>ưu đãi</b> tại https://abc.com !!! Gọi 0901234567")
-    # -> "xem ngay ưu đãi tại gọi"
 """
 import html
 import re
