@@ -75,12 +75,14 @@ class MultinomialNB(BaseClassifier):
         log_normalizers = max_scores + np.log(
             np.exp(scores - max_scores).sum(axis=1, keepdims=True)
         )
-
         return scores - log_normalizers
-
-    def predict(self, X):
-        scores = self.predict_log_proba(X)
-        return self.classes_[np.argmax(scores, axis=1)]
+    def predict_proba(self, X):
+        """Xác suất spam (lớp 1), shape (n,)."""
+        log_proba = self.predict_log_proba(X)
+        return np.exp(log_proba[:, list(self.classes_).index(1)])
+    
+    def predict(self, X, threshold=0.5):
+        return (self.predict_proba(X) >= threshold).astype(int)
     
     def save(self, path):
         """Save the trained model to a .npz file."""
