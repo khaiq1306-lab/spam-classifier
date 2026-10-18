@@ -4,7 +4,7 @@ import numpy as np
 from src.models.base import BaseClassifier
 
 
-class MultinomialNaiveBayes(BaseClassifier):
+class MultinomialNB(BaseClassifier):
     """Multinomial Naive Bayes classifier with Laplace smoothing."""
 
     def __init__(self, alpha=1.0):
@@ -81,3 +81,40 @@ class MultinomialNaiveBayes(BaseClassifier):
     def predict(self, X):
         scores = self.predict_log_proba(X)
         return self.classes_[np.argmax(scores, axis=1)]
+    
+    def save(self, path):
+        """Save the trained model to a .npz file."""
+        if self.classes_ is None:
+            raise ValueError("Model has not been trained. Call fit() first.")
+
+        np.savez(
+            path,
+            alpha=np.float64(self.alpha),
+            classes=self.classes_,
+            class_log_prior=self.class_log_prior_,
+            feature_log_prob=self.feature_log_prob_,
+            n_features=np.int64(self.n_features_),
+        )
+    @classmethod
+    def load(cls, path):
+        """Load a model previously written by save()."""
+        required = (
+            "alpha",
+            "classes",
+            "class_log_prior",
+            "feature_log_prob",
+            "n_features",
+        )
+
+        with np.load(path, allow_pickle=False) as data:
+            missing = [key for key in required if key not in data.files]
+            if missing:
+                raise ValueError(f"Model file is missing fields: {missing}")
+
+            model = cls(alpha=float(data["alpha"]))
+            model.classes_ = data["classes"]
+            model.class_log_prior_ = data["class_log_prior"]
+            model.feature_log_prob_ = data["feature_log_prob"]
+            model.n_features_ = int(data["n_features"])
+
+        return model
