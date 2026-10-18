@@ -39,6 +39,7 @@ class LinearSVM:
 
         rng = np.random.default_rng(self.seed)
         batch_size = 64
+        lam = 1.0 / (self.C * n_samples)
 
         for _ in range(self.epochs):
             # Tron thu tu du lieu moi epoch
@@ -58,17 +59,15 @@ class LinearSVM:
                 # Chi cap nhat cac mau vi pham margin
                 violating = margins < 1
 
-                grad_w = self.w.copy()
+                grad_w = lam * self.w
                 grad_b = 0.0
 
                 if np.any(violating):
                     X_v = X_batch[violating]
                     y_v = y_batch[violating]
 
-                    grad_w -= self.C * np.mean(
-                        y_v[:, None] * X_v, axis=0
-                    )
-                    grad_b -= self.C * np.mean(y_v)
+                    grad_w -= (y_v[:, None] * X_v).sum(axis=0) / len(y_batch)
+                    grad_b -= y_v.sum() / len(y_batch)
 
                 self.w -= self.lr * grad_w
                 self.b -= self.lr * grad_b

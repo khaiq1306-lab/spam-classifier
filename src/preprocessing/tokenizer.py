@@ -37,7 +37,7 @@ và của là có trong cho được một những các này đã với để kh
 rất đang sẽ từ tại về bởi nên vì nhưng hay hoặc nếu thế đó đây kia ấy nào
 ra vào lên xuống lại còn bị do theo trên dưới sau trước
 """.split())
-
+STOPWORDS: Set[str] = set(STOPWORDS_EN)
 _BUILTIN_STOPWORDS = {
     "en": STOPWORDS_EN,
     "vi": STOPWORDS_VI,
@@ -137,10 +137,21 @@ class Tokenizer:
     __call__ = tokenize
 
 
-def tokenize(text, **kwargs) -> List[str]:
-    """Hàm tiện ích: tokenize("Hello world", stopwords='en')."""
-    return Tokenizer(**kwargs).tokenize(text)
+_DEFAULT_TOKENIZERS = {}
 
+
+def tokenize(text, remove_stopwords: bool = True, **kwargs) -> List[str]:
+    """Chữ ký theo đặc tả: tokenize(text, remove_stopwords=True) -> list[str].
+
+    Truyền thêm kwargs (stopwords=..., ngram_range=...) thì dùng Tokenizer riêng như cũ.
+    """
+    if kwargs:
+        kwargs.setdefault("stopwords", STOPWORDS if remove_stopwords else None)
+        return Tokenizer(**kwargs).tokenize(text)
+    key = bool(remove_stopwords)
+    if key not in _DEFAULT_TOKENIZERS:  # dùng lại một Tokenizer, không tạo mới cho từng email
+        _DEFAULT_TOKENIZERS[key] = Tokenizer(stopwords=STOPWORDS if key else None)
+    return _DEFAULT_TOKENIZERS[key].tokenize(text)
 
 def preprocess_corpus(
     texts: Iterable,
