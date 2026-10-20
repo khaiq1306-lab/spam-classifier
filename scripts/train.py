@@ -13,10 +13,8 @@ import numpy as np
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from src.features.tfidf import TfidfVectorizer  # noqa: E402
-from src.models.logistic_regression import LogisticRegression  # noqa: E402
-from src.models.naive_bayes import MultinomialNB  # noqa: E402
-from src.models.svm import LinearSVM  # noqa: E402
+from src.features import TfidfVectorizer  # noqa: E402
+from src.models import LinearSVM, LogisticRegression, MultinomialNB  # noqa: E402
 
 csv.field_size_limit(10**9)
 

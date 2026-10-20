@@ -11,11 +11,9 @@ import numpy as np
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from src.features.tfidf import TfidfVectorizer  # noqa: E402
-from src.models.logistic_regression import LogisticRegression  # noqa: E402
-from src.models.naive_bayes import MultinomialNB  # noqa: E402
-from src.models.svm import LinearSVM  # noqa: E402
-from src.preprocessing.tokenizer import tokenize  # noqa: E402
+from src.features import TfidfVectorizer  # noqa: E402
+from src.models import LinearSVM, LogisticRegression, MultinomialNB  # noqa: E402
+from src.preprocessing import tokenize  # noqa: E402
 
 MODEL_DIR = ROOT / "saved_models"
 MODELS = {"nb": MultinomialNB, "lr": LogisticRegression, "svm": LinearSVM}

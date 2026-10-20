@@ -11,9 +11,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from src.preprocessing.tokenizer import tokenize  # noqa: E402
-from src.utils.data_loader import load_csv  # noqa: E402
-from src.utils.split import train_test_split  # noqa: E402
+from src.preprocessing import tokenize  # noqa: E402
+from src.utils import load_csv, train_test_split  # noqa: E402
 
 
 def parse_args(argv=None) -> argparse.Namespace:
