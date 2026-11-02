@@ -5,6 +5,8 @@ import csv
 import sys
 from pathlib import Path
 
+import numpy as np
+
 # Đặc tả không có scripts/__init__.py, nên thêm gốc project vào sys.path
 # để import `src...` chạy được cả với `python -m scripts.prepare_data`
 # lẫn `python scripts/prepare_data.py`.
@@ -20,15 +22,19 @@ def parse_args(argv=None) -> argparse.Namespace:
     p.add_argument("--input", default=str(ROOT / "data" / "raw" / "emails.csv"),
                    help="CSV gốc (mặc định: data/raw/emails.csv)")
     p.add_argument("--out", default=str(ROOT / "data" / "processed"),
-                   help="thư mục ghi train.csv và test.csv (mặc định: data/processed)")
+                   help="thư mục ghi train.npz + train.csv và test.npz + test.csv (mặc định: data/processed)")
     p.add_argument("--test-size", type=float, default=0.2, help="tỉ lệ tập test (mặc định: 0.2)")
     p.add_argument("--seed", type=int, default=42, help="seed để chia tái lập (mặc định: 42)")
     return p.parse_args(argv)
 
 
 def write_split(path: Path, docs: list[str], labels: list[int]) -> None:
-    """Ghi CSV 2 cột label,tokens (tokens đã nối bằng khoảng trắng)."""
-    with open(path, "w", encoding="utf-8", newline="") as f:
+    """Ghi cả hai định dạng: .npz (dùng cho train/evaluate) và .csv (dễ mở xem)."""
+    np.savez(path, labels=np.array(labels, dtype=int), docs=np.array(docs, dtype=object))
+
+    # Phiên bản CSV dễ đọc, cùng tên cơ sở, chỉ thay phần mở rộng.
+    csv_path = path.with_suffix(".csv")
+    with open(csv_path, "w", encoding="utf-8", newline="") as f:
         writer = csv.writer(f)
         writer.writerow(["label", "tokens"])
         writer.writerows(zip(labels, docs))
@@ -78,12 +84,13 @@ def main(argv=None) -> int:
 
     out_dir = Path(args.out)
     out_dir.mkdir(parents=True, exist_ok=True)
-    write_split(out_dir / "train.csv", X_train, y_train)
-    write_split(out_dir / "test.csv", X_test, y_test)
+    write_split(out_dir / "train.npz", X_train, y_train)
+    write_split(out_dir / "test.npz", X_test, y_test)
 
     print(f"Train: {len(X_train)} mẫu, spam {spam_ratio(y_train)}")
     print(f"Test : {len(X_test)} mẫu, spam {spam_ratio(y_test)}")
-    print(f"Đã ghi {out_dir / 'train.csv'} và {out_dir / 'test.csv'}")
+    print(f"Đã ghi {out_dir / 'train.npz'} + {out_dir / 'train.csv'}")
+    print(f"Đã ghi {out_dir / 'test.npz'} + {out_dir / 'test.csv'}")
     return 0
 
 

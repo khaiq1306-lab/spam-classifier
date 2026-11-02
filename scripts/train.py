@@ -18,7 +18,7 @@ from src.models import LinearSVM, LogisticRegression, MultinomialNB  # noqa: E40
 
 csv.field_size_limit(10**9)
 
-TRAIN_CSV = ROOT / "data" / "processed" / "train.csv"
+TRAIN_NPZ = ROOT / "data" / "processed" / "train.npz"
 MODEL_DIR = ROOT / "saved_models"
 
 
@@ -39,24 +39,16 @@ def parse_args(argv=None) -> argparse.Namespace:
 
 
 def load_train(path: Path) -> tuple[list[list[str]], np.ndarray]:
-    """Đọc train.csv (cột label,tokens) -> (docs: list[list[str]], y: np.ndarray)."""
-    docs: list[list[str]] = []
-    labels: list[int] = []
-    with open(path, "r", encoding="utf-8", newline="") as f:
-        reader = csv.DictReader(f)
-        if not reader.fieldnames or not {"label", "tokens"} <= set(reader.fieldnames):
-            raise ValueError(
-                f"{path} cần có cột 'label' và 'tokens', tìm thấy: {reader.fieldnames}"
-            )
-        for row in reader:
-            label = int(row["label"])
-            if label not in (0, 1):
-                raise ValueError(f"Nhãn không hợp lệ {label} ở dòng {reader.line_num}")
-            docs.append((row["tokens"] or "").split())
-            labels.append(label)
+    """Đọc train.npy (mảng labels + docs đã tách từ) -> (docs: list[list[str]], y: np.ndarray)."""
+    with np.load(path, allow_pickle=True) as data:
+        if "docs" not in data.files or "labels" not in data.files:
+            raise ValueError(f"{path} cần chứa mảng 'docs' và 'labels'")
+        docs = data["docs"].tolist()
+        labels = data["labels"]
+    docs = [d.split() if isinstance(d, str) else list(d) for d in docs]
     if not docs:
         raise ValueError(f"{path} không có dữ liệu")
-    return docs, np.array(labels, dtype=int)
+    return docs, np.asarray(labels, dtype=int)
 
 
 def build_model(args: argparse.Namespace):
@@ -94,9 +86,9 @@ def main(argv=None) -> int:
     warn_ignored(args)
 
     try:
-        docs, y = load_train(TRAIN_CSV)
+        docs, y = load_train(TRAIN_NPZ)
     except FileNotFoundError:
-        print(f"Lỗi: không thấy {TRAIN_CSV}. Hãy chạy scripts/prepare_data.py trước.",
+        print(f"Lỗi: không thấy {TRAIN_NPZ}. Hãy chạy scripts/prepare_data.py trước.",
               file=sys.stderr)
         return 1
     except ValueError as e:
