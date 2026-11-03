@@ -115,7 +115,6 @@ spam-classifier/
     └── svm_metrics.json        # chỉ số của Linear SVM
 ```
 
-**Vì sao tách như vậy?** Mỗi thư mục lo một việc, nên sửa một bước (ví dụ đổi cách làm sạch) không ảnh hưởng các bước khác.
 
 
 
