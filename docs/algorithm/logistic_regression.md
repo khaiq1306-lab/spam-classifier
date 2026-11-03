@@ -3,42 +3,42 @@
 > Mã nguồn: `src/models/logistic_regression.py` | Mô hình đã lưu: `saved_models/lr.npz` | Đánh giá: `reports/lr_metrics.json`
 
 ## 1. Mục tiêu
-Phân loại email thành hai lớp: **spam (1)** và **không spam (0)**, bằng cách ước lượng xác suất email là spam từ các đặc trưng vector TF-IDF. Nhãn cuối cùng được gán bằng cách so sánh xác suất với ngưỡng (mặc định 0.5).
+Đoán một email là **spam (1)** hay **không spam (0)**. Mô hình tính ra một con số từ 0 đến 1 cho biết email "có khả năng là spam bao nhiêu". Nếu con số từ 0.5 trở lên thì xếp vào spam.
 
 ## 2. Input / Output
 
 | | Kiểu | Shape | Ý nghĩa |
 |---|---|---|---|
-| Input `fit(X, y)` | `np.ndarray`, `np.ndarray` | `(n, d)`, `(n,)` | `X`: ma trận vector TF-IDF của `n` email, `d` đặc trưng; `y`: nhãn 0/1 |
-| Output `predict_proba(X)` | `np.ndarray` | `(n,)` | Xác suất email là spam (lớp 1) |
-| Output `predict(X)` | `np.ndarray` (int) | `(n,)` | Nhãn 0/1, gán 1 nếu xác suất >= ngưỡng (mặc định 0.5) |
+| Input `fit(X, y)` | `np.ndarray`, `np.ndarray` | `(n, d)`, `(n,)` | `X`: các email đã đổi thành số bằng TF-IDF, `y`: nhãn 0 hoặc 1 |
+| Output `predict_proba(X)` | `np.ndarray` | `(n,)` | Khả năng email là spam (từ 0 đến 1) |
+| Output `predict(X)` | `np.ndarray` (int) | `(n,)` | Nhãn 0 hoặc 1 |
 
-Tham số mặc định: `lr=0.1` (tốc độ học), `epochs=200`, `l2=0.0` (hệ số quy chuẩn L2), `seed=42`.
+Tham số mặc định: `lr=0.1` (bước học mỗi lần), `epochs=200` (số vòng học), `l2=0.0` (phạt trọng số lớn, mặc định tắt), `seed=42`.
 
 ## 3. Tiêu chí đánh giá (evaluation metric / criteria)
-- **Accuracy**: (TN + TP) / tổng số mẫu
-- **Precision** (lớp spam): TP / (TP + FP)
-- **Recall** (lớp spam): TP / (TP + FN)
-- **F1**: trung bình điều hòa của precision và recall
-- **Ma trận nhầm lẫn** 2x2: `[[TN, FP], [FN, TP]]` (spam = lớp 1)
-- Ngưỡng phân loại mặc định: 0.5; hàm mất mát trong quá trình train: binary cross-entropy (+ L2 nếu có)
+- **Accuracy**: tỉ lệ đoán đúng trên tất cả email
+- **Precision**: trong số email bị đoán là spam, bao nhiêu cái đúng là spam
+- **Recall**: trong số email spam thật, bắt được bao nhiêu cái
+- **F1**: điểm gộp của precision và recall
+- **Ma trận nhầm lẫn** `[[TN, FP], [FN, TP]]`: đếm số đoán đúng và đoán sai của từng loại
+- Ngưỡng phân loại là 0.5, hàm lỗi khi huấn luyện là binary cross-entropy
 
-Kết quả trên tập test (`reports/lr_metrics.json`):
+Kết quả trên tập test:
 
 | Accuracy | Precision | Recall | F1 |
 |---|---|---|---|
 | 0.9791 | 0.9771 | 0.9377 | 0.9570 |
 
-Ma trận nhầm lẫn: `[[820, 6], [17, 256]]` → 820 email không spam dự đoán đúng, 6 nhầm thành spam, 17 email spam bị bỏ sót, 256 email spam phát hiện đúng.
+Ma trận nhầm lẫn: `[[820, 6], [17, 256]]`. Tức là 820 email thường đoán đúng, 6 email thường bị đoán nhầm thành spam, 17 email spam bị bỏ sót, 256 email spam bắt đúng.
 
 ## 4. Cách hoạt động (How it work)
-1. Khởi tạo trọng số `w` ngẫu nhiên nhỏ (theo `seed`), bias `b = 0`, danh sách `loss_history`.
-2. Mỗi epoch: tính `z = X @ w + b`, gán qua hàm sigmoid `σ(z) = 1 / (1 + exp(-z))` (clip `z` vào [-500, 500] để tránh tràn số) → xác suất dự đoán.
-3. Tính gradient của binary cross-entropy: `dw = (X.T @ (y_pred - y)) / n`, `db = mean(y_pred - y)`, cộng thêm phần quy chuẩn L2 `l2 * w` vào `dw`.
-4. Cập nhật `w -= lr * dw`, `b -= lr * db`; ghi loss mỗi epoch vào `loss_history`.
-5. Dự đoán: `predict_proba` trả về `σ(X @ w + b)`; `predict` chuyển xác suất thành nhãn 0/1 theo ngưỡng.
+1. Bắt đầu với mỗi từ có một trọng số `w` rất nhỏ và bias `b = 0`.
+2. Với mỗi email, cộng trọng số của các từ lại thành điểm `z`, rồi đưa qua hàm sigmoid để đổi điểm thành số từ 0 đến 1.
+3. So số vừa đoán với nhãn thật để xem sai bao nhiêu, từ đó tính xem nên chỉnh `w` và `b` theo hướng nào (gradient).
+4. Chỉnh `w` và `b` một chút theo hướng đó, mỗi lần chỉnh to hay nhỏ tùy `lr`. Lặp lại nhiều vòng cho tới hết `epochs` thì lỗi giảm dần.
+5. Khi dự đoán email mới, làm lại bước 2 rồi so với ngưỡng 0.5 để ra nhãn.
 
 ## 5. Dữ liệu sử dụng (Data used)
-- Nguồn: `data/raw/emails.csv` (cột `text`, `spam`, khoảng 5.700 email).
-- Tiền xử lý qua `scripts/prepare_data`: loại email rỗng và trùng lặp, chia train/test 80/20 stratify theo nhãn, vector hóa TF-IDF (`--max-features` mặc định 5000, chuẩn hóa L2), lưu `data/processed/train.csv` và `data/processed/test.csv`.
-- Mô hình LR dùng vector TF-IDF từ `data/processed/train.csv` khi `fit`, và đánh giá trên `data/processed/test.csv`. Mô hình lưu sang `saved_models/lr.npz` (trọng số, bias, siêu tham số).
+- Nguồn: `data/raw/emails.csv` (cột `text` và `spam`, khoảng 5.700 email).
+- Trước khi học, dữ liệu được xử lý: bỏ email rỗng và email trùng, chia 80% để học và 20% để thi (giữ tỉ lệ spam như nhau), rồi đổi chữ thành số bằng TF-IDF (5000 từ).
+- Mô hình học trên tập train và được chấm trên tập test. Học xong thì lưu vào `saved_models/lr.npz`.
