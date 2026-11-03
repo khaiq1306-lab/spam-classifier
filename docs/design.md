@@ -45,13 +45,35 @@ emails.csv (5.728 email, chữ)
 
 ```
 spam-classifier/
-├── PROJECT_STRUCTURE.md        # file đặc tả này
-├── README.md                   # cài đặt, cách chạy, kết quả
+├── demo.ipynb                  # notebook chạy toàn bộ pipeline
 ├── requirements.txt            # chỉ numpy
 │
 ├── data/
-│   ├── raw/                    # CSV gốc: label,text
-│   └── processed/              # train.csv, test.csv (label,tokens)
+│   ├── raw/
+│   │   ├── .gitkeep
+│   │   └── emails.csv          # CSV gốc: label, text (5.728 email)
+│   └── processed/
+│       ├── .gitkeep
+│       ├── train.csv           # train: label, tokens
+│       ├── test.csv            # test: label, tokens
+│       ├── train.npz           # train vector TF-IDF (lưu dạng npz)
+│       └── test.npz            # test vector TF-IDF (lưu dạng npz)
+│
+├── docs/                       # tài liệu thiết kế
+│   ├── README.md
+│   ├── requirements.txt
+│   ├── algorithm/
+│   │   ├── naive_bayes.md      # thuật toán Naive Bayes
+│   │   ├── logistic_regression.md  # thuật toán Logistic Regression
+│   │   └── svm.md              # thuật toán Linear SVM
+│   ├── project_structure.md    # đặc tả cấu trúc thư mục
+│   └── design.md               # thiết kế dự án (file này)
+│
+├── scripts/
+│   ├── prepare_data.py         # raw -> processed (làm sạch, tách từ, chia train/test)
+│   ├── train.py                # train mô hình, lưu vào saved_models/
+│   ├── evaluate.py             # đánh giá trên tập test, ghi reports/
+│   └── predict.py              # phân loại email mới
 │
 ├── src/
 │   ├── __init__.py
@@ -76,18 +98,21 @@ spam-classifier/
 │       ├── __init__.py
 │       └── metrics.py          # confusion matrix, accuracy, precision, recall, F1
 │
-├── scripts/
-│   ├── prepare_data.py         # raw -> processed
-│   ├── train.py                # train mô hình, lưu vào saved_models/
-│   ├── evaluate.py             # đánh giá trên tập test, so sánh mô hình
-│   └── predict.py              # phân loại email mới
+├── saved_models/               # mô hình đã huấn luyện
+│   ├── .gitkeep
+│   ├── tfidf.json              # từ vựng + IDF
+│   ├── nb.npz                  # Naive Bayes: log prior + log xác suất từ
+│   ├── lr.npz                  # Logistic Regression: trọng số + bias
+│   └── svm.npz                 # Linear SVM: trọng số + bias
 │
-├── saved_models/               # tfidf.json, nb.npz, lr.npz, svm.npz
 ├── tests/
 │   └── test_core.py            # test nhanh metrics, tfidf, 3 mô hình
-├── reports/                    # {model}_metrics.json, bảng so sánh
-└── docs/                       # tài liệu thiết kế
-    └── design.md               # thiết kế dự án (file này)
+│
+└── reports/                    # kết quả đánh giá
+    ├── .gitkeep
+    ├── nb_metrics.json         # chỉ số của Naive Bayes
+    ├── lr_metrics.json         # chỉ số của Logistic Regression
+    └── svm_metrics.json        # chỉ số của Linear SVM
 ```
 
 **Vì sao tách như vậy?** Mỗi thư mục lo một việc, nên sửa một bước (ví dụ đổi cách làm sạch) không ảnh hưởng các bước khác.
@@ -226,6 +251,17 @@ Dựa trên **ma trận nhầm lẫn**:
 **Điểm cần nhớ:** email mới phải đi qua **đúng cùng** các bước làm sạch, tách từ và TF-IDF đã lưu, nếu không vector sẽ khác lúc huấn luyện và dự đoán sai.
 
 **Định dạng lưu:** `tfidf.json` (từ vựng + IDF); `nb.npz` (log prior + log xác suất từ); `lr.npz` và `svm.npz` (trọng số + bias).
+
+
+## 8. Thuật toán sử dụng
+
+Tóm tắt các thuật toán cốt lõi trong project (chi tiết từng thành phần ở phần 4):
+
+- **TF-IDF** — `features/tfidf.py`: biến mỗi email thành vector số. Công thức `idf = ln((1+N)/(1+df)) + 1`, điểm = TF × IDF, rồi chuẩn hóa L2. Giới hạn `max_features=5000`, `min_df=2`. `fit` chỉ trên train, `transform` dùng cho cả train và test.
+- **Naive Bayes** — `models/naive_bayes.py`: Multinomial Naive Bayes, dự đoán bằng `log P(lớp) + Σ log P(từ | lớp)`, Laplace smoothing `alpha=1`, dùng log để tránh underflow khi nhân nhiều xác suất nhỏ.
+- **Logistic Regression** — `models/logistic_regression.py`: gradient descent, hàm lỗi binary cross-entropy, gradient `dw = Xᵀ(ŷ − y)/n`, 300 epoch, learning rate = 10, ngưỡng dự đoán 0,5.
+- **Linear SVM** — `models/svm.py`: hinge loss `max(0, 1 − y·f(x))`, chuẩn hóa L2, tham số `C = 1`, mini-batch SGD (batch 64, 100 epoch, learning rate = 1), nhãn đổi thành -1/+1.
+- **Đánh giá** — `evaluation/metrics.py`: ma trận nhầm lẫn (TP, TN, FP, FN), tính accuracy, precision, recall, F1.
 
 
 
