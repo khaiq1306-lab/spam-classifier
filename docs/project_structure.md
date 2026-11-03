@@ -7,14 +7,37 @@ chuẩn;
 Nhãn: spam = 1, not spam = 0.
 
 ## Cấu trúc thư mục
+```
 spam-classifier/
-├── PROJECT_STRUCTURE.md        # file đặc tả này
-├── README.md                   # cài đặt, cách chạy, kết quả
+├── demo.ipynb                  # notebook chạy toàn bộ pipeline
 ├── requirements.txt            # chỉ numpy
 │
 ├── data/
-│   ├── raw/                    # CSV gốc: label,text
-│   └── processed/              # train.csv, test.csv (label,tokens)
+│   ├── raw/
+│   │   ├── .gitkeep
+│   │   └── emails.csv          # CSV gốc: label, text (5.728 email)
+│   └── processed/
+│       ├── .gitkeep
+│       ├── train.csv           # train: label, tokens
+│       ├── test.csv            # test: label, tokens
+│       ├── train.npz           # train vector TF-IDF (lưu dạng npz)
+│       └── test.npz            # test vector TF-IDF (lưu dạng npz)
+│
+├── docs/                       # tài liệu thiết kế
+│   ├── README.md
+│   ├── requirements.txt
+│   ├── algorithm/
+│   │   ├── naive_bayes.md      # thuật toán Naive Bayes
+│   │   ├── logistic_regression.md  # thuật toán Logistic Regression
+│   │   └── svm.md              # thuật toán Linear SVM
+│   ├── project_structure.md    # đặc tả cấu trúc thư mục
+│   └── design.md               # thiết kế dự án (file này)
+│
+├── scripts/
+│   ├── prepare_data.py         # raw -> processed (làm sạch, tách từ, chia train/test)
+│   ├── train.py                # train mô hình, lưu vào saved_models/
+│   ├── evaluate.py             # đánh giá trên tập test, ghi reports/
+│   └── predict.py              # phân loại email mới
 │
 ├── src/
 │   ├── __init__.py
@@ -39,13 +62,19 @@ spam-classifier/
 │       ├── __init__.py
 │       └── metrics.py          # confusion matrix, accuracy, precision, recall, F1
 │
-├── scripts/
-│   ├── prepare_data.py         # raw -> processed
-│   ├── train.py                # train mô hình, lưu vào saved_models/
-│   ├── evaluate.py             # đánh giá trên tập test, so sánh mô hình
-│   └── predict.py              # phân loại email mới
+├── saved_models/               # mô hình đã huấn luyện
+│   ├── .gitkeep
+│   ├── tfidf.json              # từ vựng + IDF
+│   ├── nb.npz                  # Naive Bayes: log prior + log xác suất từ
+│   ├── lr.npz                  # Logistic Regression: trọng số + bias
+│   └── svm.npz                 # Linear SVM: trọng số + bias
 │
-├── saved_models/               # tfidf.json, nb.npz, lr.npz, svm.npz
 ├── tests/
 │   └── test_core.py            # test nhanh metrics, tfidf, 3 mô hình
-└── reports/                    # {model}_metrics.json, bảng so sánh
+│
+└── reports/                    # kết quả đánh giá
+    ├── .gitkeep
+    ├── nb_metrics.json         # chỉ số của Naive Bayes
+    ├── lr_metrics.json         # chỉ số của Logistic Regression
+    └── svm_metrics.json        # chỉ số của Linear SVM
+```
