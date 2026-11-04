@@ -51,7 +51,7 @@ class TextCleaner:
         remove_html: bool = True,
         remove_urls: bool = True,
         remove_emails: bool = True,
-        remove_numbers: bool = True,
+        remove_numbers: bool = False,
         remove_punctuation: bool = True,
         remove_accents: bool = False,
     ):
