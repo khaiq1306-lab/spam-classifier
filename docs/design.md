@@ -135,7 +135,6 @@ spam-classifier/
 - **Làm gì:** bỏ thẻ HTML, URL, khoảng trắng thừa; đổi chữ thường.
 - **Vì sao:** để "FREE", "Free", "free" được coi là cùng một từ, và rác như thẻ HTML không làm nhiễu.
 - **Đánh đổi:** chuyển chữ thường làm mất tín hiệu viết IN HOA; bỏ dấu câu làm mất `!!!`.
-- **Lưu ý khi vấn đáp:** bản thiết kế gốc ghi "giữ lại chữ cái và số", nhưng code hiện tại loại bỏ số. Hãy mở `cleaner.py` kiểm tra lại để trả lời đúng với code thực tế.
 
 ### 4.4 Tách từ — `preprocessing/tokenizer.py`
 - **Làm gì:** cắt email thành danh sách từ, bỏ **stop words** (the, is, and…) và từ quá ngắn.
