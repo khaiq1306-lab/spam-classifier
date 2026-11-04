@@ -204,18 +204,18 @@ Dựa trên **ma trận nhầm lẫn**:
 
 
 
-## 5. Kết quả trên tập test (1.099 mẫu, 273 spam)
+## 5. Kết quả trên tập test (1.100 mẫu, 273 spam)
 
 | Mô hình | Accuracy | Precision | Recall | F1 | Bỏ sót (FN) | Báo nhầm (FP) |
 |---|---|---|---|---|---|---|
-| Naive Bayes | 0,9818 | 0,9922 | 0,9341 | 0,9623 | 18 | 2 |
-| Logistic Regression | 0,9791 | 0,9771 | 0,9377 | 0,9570 | 17 | 6 |
-| Linear SVM | 0,9918 | 0,9889 | 0,9780 | **0,9834** | 6 | 3 |
+| Naive Bayes | 0,9827 | 0,9922 | 0,9377 | 0,9642 | 17 | 2 |
+| Logistic Regression | 0,9845 | 0,9848 | 0,9524 | 0,9683 | 13 | 4 |
+| Linear SVM | 0,9955 | 1,0000 | 0,9817 | 0,9908 | 5 | 0 |
 
 **Cách đọc:**
-- SVM tốt nhất tổng thể (ít bỏ sót nhất, F1 cao nhất).
-- Naive Bayes ít báo nhầm nhất (2) nên an toàn nhất cho email thật, nhưng bỏ sót nhiều spam. Các email NB bỏ sót trung bình chỉ khoảng 62 từ (so với 131 của cả tập): email ngắn ít bằng chứng nên bị prior 75% "không spam" lấn át.
-- Chênh nhau chỉ vài email nên đừng kết luận quá chắc.
+- SVM tốt nhất tổng thể (F1: 0,9908), đạt độ chính xác và độ phủ cao nhất.
+- Naive Bayes ít báo nhầm nhất (2), an toàn cho email thật nhưng bỏ sót nhiều spam hơn (FN=17).
+- Mặc dù điểm số chênh lệch không lớn, nhưng SVM thể hiện hiệu suất tổng thể tốt nhất trên tập test mới.
 
 **Đổi ngưỡng cho Naive Bayes (đánh đổi precision và recall):**
 
