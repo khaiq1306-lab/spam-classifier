@@ -3,6 +3,7 @@
 import argparse
 import csv
 import sys
+import time
 from pathlib import Path
 
 import numpy as np
@@ -14,7 +15,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from src.preprocessing import tokenize  # noqa: E402
-from src.utils import load_csv, train_test_split  # noqa: E402
+from src.utils import get_logger, load_csv, train_test_split  # noqa: E402
 
 
 def parse_args(argv=None) -> argparse.Namespace:
@@ -46,6 +47,8 @@ def spam_ratio(labels: list[int]) -> str:
 
 def main(argv=None) -> int:
     args = parse_args(argv)
+    logger = get_logger("prepare_data")
+    t_start = time.perf_counter()
 
     try:
         texts, labels = load_csv(args.input)
@@ -91,6 +94,13 @@ def main(argv=None) -> int:
     print(f"Test : {len(X_test)} mẫu, spam {spam_ratio(y_test)}")
     print(f"Đã ghi {out_dir / 'train.npz'} + {out_dir / 'train.csv'}")
     print(f"Đã ghi {out_dir / 'test.npz'} + {out_dir / 'test.csv'}")
+    elapsed = time.perf_counter() - t_start
+    logger.info(
+        "Xử lý dữ liệu xong trong %.2fs: đọc %d email, bỏ %d rỗng + %d trùng, còn %d; "
+        "train %d (spam %s), test %d (spam %s); ghi vào %s",
+        elapsed, len(texts), n_empty, n_dup, len(docs),
+        len(X_train), spam_ratio(y_train), len(X_test), spam_ratio(y_test), out_dir,
+    )
     return 0
 
 

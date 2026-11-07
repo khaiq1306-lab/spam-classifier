@@ -4,6 +4,7 @@ import argparse
 import csv
 import json
 import sys
+import time
 from pathlib import Path
 
 import numpy as np
@@ -16,6 +17,7 @@ sys.path.insert(0, str(ROOT))
 from src.evaluation import classification_report  # noqa: E402
 from src.features import TfidfVectorizer  # noqa: E402
 from src.models import LinearSVM, LogisticRegression, MultinomialNB  # noqa: E402
+from src.utils import get_logger  # noqa: E402
 
 csv.field_size_limit(10**9)
 
@@ -98,6 +100,8 @@ def print_comparison(reports: dict[str, dict]) -> None:
 def main(argv=None) -> int:
     args = parse_args(argv)
     names = list(MODELS) if args.model == "all" else [args.model]
+    logger = get_logger("evaluate")
+    t_start = time.perf_counter()
 
     try:
         docs, y = load_test(TEST_NPZ)
@@ -132,6 +136,10 @@ def main(argv=None) -> int:
         print_report(name, report)
         with open(REPORT_DIR / f"{name}_metrics.json", "w", encoding="utf-8") as f:
             json.dump(report, f, indent=2, ensure_ascii=False)
+        logger.info(
+            "Đánh giá xong mô hình %s: accuracy %.4f, precision %.4f, recall %.4f, F1 %.4f",
+            name, report["accuracy"], report["precision"], report["recall"], report["f1_score"],
+        )
 
     if not reports:
         print("Lỗi: chưa có mô hình nào để đánh giá. Hãy chạy scripts/train.py trước.",
@@ -139,6 +147,11 @@ def main(argv=None) -> int:
         return 1
     if args.model == "all":
         print_comparison(reports)
+    best = max(reports, key=lambda n: reports[n]["f1_score"])
+    logger.info(
+        "Đánh giá tổng xong trong %.2fs: %d mô hình, tốt nhất theo F1 là %s (%.4f)",
+        time.perf_counter() - t_start, len(reports), best, reports[best]["f1_score"],
+    )
     return 0
 
 
