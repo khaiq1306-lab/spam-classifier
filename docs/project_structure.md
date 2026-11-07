@@ -44,6 +44,7 @@ spam-classifier/
 │   ├── utils/
 │   │   ├── __init__.py
 │   │   ├── data_loader.py      # đọc CSV, chuẩn hóa nhãn về 0/1
+│   │   ├── logger.py           # ghi log vào logs/pipeline.log (thư viện chuẩn logging)
 │   │   └── split.py            # chia train/test (shuffle, seed, stratify)
 │   ├── preprocessing/
 │   │   ├── __init__.py
@@ -72,9 +73,15 @@ spam-classifier/
 ├── tests/
 │   └── test_core.py            # test nhanh metrics, tfidf, 3 mô hình
 │
-└── reports/                    # kết quả đánh giá
+├── reports/                    # kết quả đánh giá
+│   ├── .gitkeep
+│   ├── nb_metrics.json         # chỉ số của Naive Bayes
+│   ├── lr_metrics.json         # chỉ số của Logistic Regression
+│   └── svm_metrics.json        # chỉ số của Linear SVM
+│
+└── logs/                       # log pipeline, tự tạo khi chạy script hoặc notebook
     ├── .gitkeep
-    ├── nb_metrics.json         # chỉ số của Naive Bayes
-    ├── lr_metrics.json         # chỉ số của Logistic Regression
-    └── svm_metrics.json        # chỉ số của Linear SVM
+    └── pipeline.log            # thời gian hoàn thành mỗi bước (xem src/utils/logger.py)
 ```
+
+**Log:** `logs/pipeline.log` được ghi tự động mỗi khi chạy `scripts/prepare_data.py`, `scripts/train.py`, `scripts/evaluate.py` hoặc chạy toàn bộ `demo.ipynb` — mỗi dòng kèm thời gian hoàn thành và tên bước.

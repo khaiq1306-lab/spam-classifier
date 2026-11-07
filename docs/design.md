@@ -80,6 +80,7 @@ spam-classifier/
 │   ├── utils/
 │   │   ├── __init__.py
 │   │   ├── data_loader.py      # đọc CSV, chuẩn hóa nhãn về 0/1
+│   │   ├── logger.py           # ghi log vào logs/pipeline.log
 │   │   └── split.py            # chia train/test (shuffle, seed, stratify)
 │   ├── preprocessing/
 │   │   ├── __init__.py
@@ -108,12 +109,18 @@ spam-classifier/
 ├── tests/
 │   └── test_core.py            # test nhanh metrics, tfidf, 3 mô hình
 │
-└── reports/                    # kết quả đánh giá
+├── reports/                    # kết quả đánh giá
+│   ├── .gitkeep
+│   ├── nb_metrics.json         # chỉ số của Naive Bayes
+│   ├── lr_metrics.json         # chỉ số của Logistic Regression
+│   └── svm_metrics.json        # chỉ số của Linear SVM
+│
+└── logs/                       # log pipeline, tự tạo khi chạy script
     ├── .gitkeep
-    ├── nb_metrics.json         # chỉ số của Naive Bayes
-    ├── lr_metrics.json         # chỉ số của Logistic Regression
-    └── svm_metrics.json        # chỉ số của Linear SVM
+    └── pipeline.log            # thời gian hoàn thành mỗi bước (prepare/train/evaluate)
 ```
+
+**Log (`logs/`):** thư mục này tự tạo khi chạy `scripts/*` hoặc `demo.ipynb`. Mỗi khi xử lý dữ liệu / train / đánh giá xong sẽ ghi một dòng kèm thời gian hoàn thành vào `logs/pipeline.log` (xem `src/utils/logger.py`, chỉ dùng thư viện chuẩn `logging`).
 
 
 
@@ -245,6 +252,10 @@ Dựa trên **ma trận nhầm lẫn**:
 2. `train.py` — fit TF-IDF trên train → huấn luyện NB, LR, SVM → lưu vào `saved_models/`.
 3. `evaluate.py` — nạp mô hình, đánh giá trên test → ghi `reports/`.
 4. `predict.py` — nhập email mới → tiền xử lý giống hệt khi train → TF-IDF đã lưu → in nhãn.
+
+Mỗi bước `prepare_data` / `train` / `evaluate` tự ghi một dòng log kèm thời gian hoàn thành vào **`logs/pipeline.log`** (xem `src/utils/logger.py`).
+
+`train.py` chạy được mà không cần truyền tham số: `python -m scripts.train` sẽ train cả 3 mô hình với bộ tham số đã chọn sẵn trong `PRESETS` (nb `--alpha 1.0`; lr `--lr 10 --epochs 300`; svm `--C 1.0 --lr 1 --epochs 100`). Vẫn có thể truyền `--model` + các cờ để train riêng lẻ hoặc ghi đè từng tham số.
 
 **Điểm cần nhớ:** email mới phải đi qua **đúng cùng** các bước làm sạch, tách từ và TF-IDF đã lưu, nếu không vector sẽ khác lúc huấn luyện và dự đoán sai.
 
